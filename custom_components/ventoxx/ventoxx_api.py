@@ -23,7 +23,7 @@ def decode_fstate(fstate: int) -> dict[str, Any]:
         return {
             "is_on": False,
             "speed": 0,
-            "preset_mode": PRESET_RECUPERATION,
+            "preset_mode": None,
         }
 
     speed = fstate & 0x07

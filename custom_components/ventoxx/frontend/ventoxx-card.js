@@ -271,11 +271,15 @@ class VentoxxCard extends HTMLElement {
   }
 }
 
-customElements.define('ventoxx-card', VentoxxCard);
+if (!customElements.get('ventoxx-card')) {
+  customElements.define('ventoxx-card', VentoxxCard);
+}
 window.customCards = window.customCards || [];
-window.customCards.push({
-  type: 'ventoxx-card',
-  name: 'Ventoxx Control Card',
-  description: 'Custom interactive control card for Ventoxx Harmony recuperators.',
-  preview: true,
-});
+if (!window.customCards.some((card) => card.type === 'ventoxx-card')) {
+  window.customCards.push({
+    type: 'ventoxx-card',
+    name: 'Ventoxx Control Card',
+    description: 'Custom interactive control card for Ventoxx Harmony recuperators.',
+    preview: true,
+  });
+}

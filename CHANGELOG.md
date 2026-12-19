@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.4] - 2026-12-19
+
+### Fixed
+- Preserved the last active operating mode and speed when the recuperator is turned off (manually or after a power outage) instead of resetting `preset_mode` to `recuperation`.
+- Changed `decode_fstate(0)` in `ventoxx_api.py` to return `preset_mode: None` while off.
+- Tracked `last_preset_mode` and `last_speed` in `VentoxxDataUpdateCoordinator` only when `is_on` is `True`, and kept `select` entities (`Operating Mode`, `Speed`) synchronized with the last active values when off.
+- Added `RestoreEntity` to `VentoxxFan` with `last_preset_mode` and `last_speed_level` attributes so the last active mode and speed survive Home Assistant restarts (while live active hardware state still takes precedence).
+- Guarded `ventoxx-card` custom element and `customCards` registration against duplicate loads, and registered `/ventoxx/ventoxx-card.js` once per Home Assistant instance.
+
+---
+
 ## [1.3.3] - 2026-11-04
 
 ### Added

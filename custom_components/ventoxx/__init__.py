@@ -38,23 +38,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = VentoxxDataUpdateCoordinator(hass, api, scan_interval)
     await coordinator.async_config_entry_first_refresh()
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    domain_data[entry.entry_id] = {
         "coordinator": coordinator,
         "api": api,
         "session": session,
     }
 
-    # Register Lovelace card resource
-    frontend_dir = os.path.join(os.path.dirname(__file__), "frontend")
-    card_path = os.path.join(frontend_dir, "ventoxx-card.js")
-    if os.path.exists(card_path):
-        try:
-            await hass.http.async_register_static_paths(
-                [StaticPathConfig("/ventoxx/ventoxx-card.js", card_path, False)]
-            )
-            add_extra_js_url(hass, "/ventoxx/ventoxx-card.js")
-        except Exception:
-            pass
+    # Register Lovelace card resource once per Home Assistant instance
+    if not domain_data.get("_card_registered"):
+        frontend_dir = os.path.join(os.path.dirname(__file__), "frontend")
+        card_path = os.path.join(frontend_dir, "ventoxx-card.js")
+        if os.path.exists(card_path):
+            try:
+                await hass.http.async_register_static_paths(
+                    [StaticPathConfig("/ventoxx/ventoxx-card.js", card_path, False)]
+                )
+                add_extra_js_url(hass, "/ventoxx/ventoxx-card.js")
+                domain_data["_card_registered"] = True
+            except Exception:
+                pass
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

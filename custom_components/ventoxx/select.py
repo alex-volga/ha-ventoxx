@@ -70,15 +70,28 @@ class VentoxxModeSelect(CoordinatorEntity[VentoxxDataUpdateCoordinator], SelectE
 
     @property
     def current_option(self) -> str | None:
-        """Return the selected mode."""
-        return self.coordinator.data.get("preset_mode", PRESET_RECUPERATION)
+        """Return the selected mode (preserving last active mode when off)."""
+        data = self.coordinator.data or {}
+        if data.get("is_on"):
+            mode = data.get("preset_mode")
+            if mode in PRESET_MODES:
+                self.coordinator.last_preset_mode = mode
+                return mode
+        return self.coordinator.last_preset_mode or PRESET_RECUPERATION
 
     async def async_select_option(self, option: str) -> None:
         """Change the operating mode."""
         if option not in PRESET_MODES:
             raise ValueError(f"Invalid mode: {option}")
 
-        speed = self.coordinator.data.get("speed") or 1
+        self.coordinator.last_preset_mode = option
+        data = self.coordinator.data or {}
+        speed = (
+            data.get("speed")
+            if data.get("is_on") and data.get("speed") in (1, 2, 3)
+            else (self.coordinator.last_speed or 2)
+        )
+        self.coordinator.last_speed = speed
         fstate = encode_fstate(option, speed)
         await self.api.set_fstate(fstate)
         await self.coordinator.async_request_refresh()
@@ -115,11 +128,14 @@ class VentoxxSpeedSelect(CoordinatorEntity[VentoxxDataUpdateCoordinator], Select
 
     @property
     def current_option(self) -> str | None:
-        """Return the selected speed (1, 2, or 3)."""
-        speed = self.coordinator.data.get("speed", 1)
-        if speed in (1, 2, 3):
-            return str(speed)
-        return "1"
+        """Return the selected speed (1, 2, or 3), preserving last active speed when off."""
+        data = self.coordinator.data or {}
+        if data.get("is_on"):
+            speed = data.get("speed")
+            if speed in (1, 2, 3):
+                self.coordinator.last_speed = speed
+                return str(speed)
+        return str(self.coordinator.last_speed or 2)
 
     async def async_select_option(self, option: str) -> None:
         """Change the fan speed."""
@@ -127,7 +143,14 @@ class VentoxxSpeedSelect(CoordinatorEntity[VentoxxDataUpdateCoordinator], Select
             raise ValueError(f"Invalid speed: {option}")
 
         speed = int(option)
-        mode = self.coordinator.data.get("preset_mode", PRESET_RECUPERATION)
+        self.coordinator.last_speed = speed
+        data = self.coordinator.data or {}
+        mode = (
+            data.get("preset_mode")
+            if data.get("is_on") and data.get("preset_mode") in PRESET_MODES
+            else (self.coordinator.last_preset_mode or PRESET_RECUPERATION)
+        )
+        self.coordinator.last_preset_mode = mode
         fstate = encode_fstate(mode, speed)
         await self.api.set_fstate(fstate)
         await self.coordinator.async_request_refresh()

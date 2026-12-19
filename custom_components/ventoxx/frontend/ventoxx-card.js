@@ -252,7 +252,7 @@ class VentoxxCard extends HTMLElement {
         if (speed === 0) {
           this._hass.callService('fan', 'turn_off', { entity_id: entityId });
         } else {
-          const percentage = Math.round(speed * 33.33);
+          const percentage = Math.floor((speed * 100) / 3);
           this._hass.callService('fan', 'set_percentage', { entity_id: entityId, percentage });
         }
       };

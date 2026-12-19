@@ -29,6 +29,19 @@ from .ventoxx_api import VentoxxAPI, encode_fstate
 SPEED_RANGE = (1, 3)
 
 
+def _percentage_to_speed(percentage: int) -> int:
+    """Convert percentage (1-100) to discrete Ventoxx speed (1-3).
+
+    Treats 67% (Math.round(2 * 33.33) / round(200 / 3)) as speed 2 instead of
+    rounding up to speed 3.
+    """
+    if percentage <= 33:
+        return 1
+    if percentage <= 67:
+        return 2
+    return 3
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -183,7 +196,7 @@ class VentoxxFan(CoordinatorEntity[VentoxxDataUpdateCoordinator], RestoreEntity,
     ) -> None:
         """Turn on the fan."""
         if percentage is not None:
-            speed = max(1, min(3, math.ceil(percentage_to_ranged_value(SPEED_RANGE, percentage))))
+            speed = _percentage_to_speed(percentage)
             self._last_speed = speed
             self.coordinator.last_speed = speed
         else:
@@ -223,7 +236,7 @@ class VentoxxFan(CoordinatorEntity[VentoxxDataUpdateCoordinator], RestoreEntity,
             await self.async_turn_off()
             return
 
-        speed = max(1, min(3, math.ceil(percentage_to_ranged_value(SPEED_RANGE, percentage))))
+        speed = _percentage_to_speed(percentage)
         self._last_speed = speed
         self.coordinator.last_speed = speed
         mode = self.coordinator.last_preset_mode or self._last_mode or PRESET_RECUPERATION

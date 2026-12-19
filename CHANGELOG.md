@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.5] - 2026-12-19
+
+### Fixed
+- Fixed selecting speed 2 from `ventoxx-card` and clients that send `67%`: `Math.round(2 * 33.33)` sent `67`, which `math.ceil(percentage_to_ranged_value((1, 3), 67))` (`math.ceil(2.01)`) rounded up to speed `3`.
+- Updated `ventoxx-card.js` to send `33 / 66 / 100` (`Math.floor((speed * 100) / 3)`) matching Home Assistant's `ranged_value_to_percentage((1, 3), speed)`.
+- Updated `fan.py` with `_percentage_to_speed()` so `1..33 -> 1`, `34..67 -> 2`, `68..100 -> 3` (including `67% -> 2` even with a cached card or third-party clients).
+
+---
+
 ## [1.3.4] - 2026-12-19
 
 ### Fixed
